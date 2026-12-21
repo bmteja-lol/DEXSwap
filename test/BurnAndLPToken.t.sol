@@ -77,7 +77,9 @@ contract BurnAndLPTokenTest is Test {
         assertEq(amount0, expected0, "amount0 not proportional");
         assertEq(amount1, expected1, "amount1 not proportional");
         assertEq(eth.balanceOf(alice) - ethBefore, _amountFor(address(eth), expected0, expected1), "METH not returned");
-        assertEq(usdc.balanceOf(alice) - usdcBefore, _amountFor(address(usdc), expected0, expected1), "USDC not returned");
+        assertEq(
+            usdc.balanceOf(alice) - usdcBefore, _amountFor(address(usdc), expected0, expected1), "USDC not returned"
+        );
         assertEq(pool.balanceOf(alice), 0, "all LP should be burned");
     }
 
