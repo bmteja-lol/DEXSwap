@@ -268,13 +268,21 @@ contract SafetyAndReconciliationTest is Test {
     //////////////////////////////////////////////////////////////*/
 
     function testFeeOnTransferTokenPool() public {
-        FeeOnTransferToken feeToken = new FeeOnTransferToken();
-        MockUSDC usdc2 = new MockUSDC();
-        ConstantProductAMM pool2 = new ConstantProductAMM(address(feeToken), address(usdc2));
+        (FeeOnTransferToken feeToken, MockUSDC usdc2, ConstantProductAMM pool2) = _deployFeePool();
+        _seedFeePool(feeToken, usdc2, pool2);
+        _assertFeeSwap(feeToken, usdc2, pool2);
+    }
+
+    function _deployFeePool() internal returns (FeeOnTransferToken feeToken, MockUSDC usdc2, ConstantProductAMM pool2) {
+        feeToken = new FeeOnTransferToken();
+        usdc2 = new MockUSDC();
+        pool2 = new ConstantProductAMM(address(feeToken), address(usdc2));
 
         feeToken.mint(alice, 1_000e18);
         usdc2.mint(alice, 1_000_000e6);
+    }
 
+    function _seedFeePool(FeeOnTransferToken feeToken, MockUSDC usdc2, ConstantProductAMM pool2) internal {
         // Send 100 FEE + 200,000 USDC; the pool only receives 99 FEE after the 1% fee.
         vm.startPrank(alice);
         feeToken.transfer(address(pool2), 100e18);
@@ -291,7 +299,9 @@ contract SafetyAndReconciliationTest is Test {
         // Liquidity is based on what the pool actually received, not what was sent.
         assertEq(liq, _sqrt(receivedFee * receivedUsdc) - 1000, "liquidity must use received balances");
         assertEq(liq, 4_449_719_092_256_397, "unexpected fee-token liquidity");
+    }
 
+    function _assertFeeSwap(FeeOnTransferToken feeToken, MockUSDC usdc2, ConstantProductAMM pool2) internal {
         // Swap USDC -> FEE: the recipient gets 99% of the output.
         uint256 amountIn = 2_000e6;
         uint256 amountOut = _quoteOut(pool2, address(usdc2), amountIn);
