@@ -1,4 +1,4 @@
-# ubiquitous
+# DEXSwap
 
 A single-pair constant-product AMM (`x * y = k`) in Solidity, Uniswap V2 style, built and tested with Foundry.
 
